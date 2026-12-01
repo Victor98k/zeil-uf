@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Zeil sail mark (same shape as SailMark in hero.tsx), cream on the site's night navy -->
+  <rect width="64" height="64" rx="14" fill="#05080E"/>
+  <g transform="translate(17 13) scale(0.78)" fill="#F1EBDD">
+    <path d="M17 2 L17 46 L4 46 Z" opacity="0.75"/>
+    <path d="M22 0 Q34 22 38 46 L22 46 Z"/>
+  </g>
+</svg>
