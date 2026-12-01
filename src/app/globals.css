@@ -1,26 +1,535 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Colour */
+  --night: #05080e;
+  --hull: #0c121c;
+  --rope: #182231;   /* decorative dividers */
+  --edge: #52647e;   /* control borders, 3.3:1 on night */
+  --sail: #f1ebdd;   /* label cream, 16.9:1 on night */
+  --mist: #7f8c9e;   /* 5.9:1 on night */
+  --buoy: #f2894a;   /* orange from the label's fruit tree */
+
+  /* Motion: one rhythm for the whole page */
+  --dur-press: 90ms;
+  --dur-fast: 180ms;
+  --dur-base: 260ms;
+  --dur-slow: 450ms;
+  --dur-enter: 900ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);     /* arriving */
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);      /* leaving */
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1); /* small overshoot */
+  --stagger: 50ms;
+
+  --header-h: 72px;
+  --can-h: min(76svh, 680px);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-night: var(--night);
+  --color-hull: var(--hull);
+  --color-rope: var(--rope);
+  --color-edge: var(--edge);
+  --color-sail: var(--sail);
+  --color-mist: var(--mist);
+  --color-buoy: var(--buoy);
+  --font-sans: var(--font-poppins);
+  --font-logo: var(--font-logo);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  scroll-padding-top: var(--header-h);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--night);
+  color: var(--sail);
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  font-weight: 400;
+}
+
+h1, h2 { text-wrap-style: balance; }
+p { text-wrap-style: pretty; }
+
+.wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+@media (min-width: 768px) {
+  .wrap { padding-inline: 40px; }
+}
+
+/* ---------- Accessibility ---------- */
+:focus-visible { outline: 2px solid var(--buoy); outline-offset: 3px; }
+label:has(input:focus-visible) { outline: 2px solid var(--buoy); outline-offset: 3px; }
+
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: 12px;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: var(--buoy);
+  color: var(--night);
+  font-weight: 600;
+  transform: translateY(-160%);
+  transition: transform var(--dur-fast) var(--ease-in);
+}
+.skip-link:focus-visible {
+  transform: none;
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  border-bottom: 1px solid transparent;
+  transition: background-color var(--dur-slow) ease, border-color var(--dur-slow) ease, backdrop-filter var(--dur-slow) ease;
+}
+.site-header[data-scrolled] {
+  background: color-mix(in oklab, var(--night) 78%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  border-color: var(--rope);
+}
+
+/* Buttons and the mobile menu live in the components layer, so Tailwind utilities such as
+   md:hidden or w-full on the same element win over them. */
+@layer components {
+/* ---------- Mobile menu ---------- */
+.menu-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 18px 0 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sail);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.menu-icon { position: relative; width: 16px; height: 10px; }
+.menu-icon span {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1.6px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform var(--dur-base) var(--ease-out), top var(--dur-base) var(--ease-out);
+}
+.menu-icon span:first-child { top: 0; }
+.menu-icon span:last-child { top: calc(100% - 1.6px); }
+.menu-icon[data-open] span { top: calc(50% - 0.8px); }
+.menu-icon[data-open] span:first-child { transform: rotate(45deg); }
+.menu-icon[data-open] span:last-child { transform: rotate(-45deg); }
+
+.menu-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 35; /* under the header (40), so the logo and the close button stay on top */
+  background: var(--night);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-base) ease, visibility 0s linear var(--dur-base);
+}
+.menu-sheet[data-open] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--dur-slow) ease, visibility 0s;
+}
+.menu-link {
+  display: block;
+  padding: 10px 0;
+  font-size: clamp(2.25rem, 10vw, 3rem);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--sail);
+}
+.menu-link[aria-current] { color: var(--buoy); }
+.menu-item {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-in);
+}
+.menu-sheet[data-open] .menu-item {
+  opacity: 1;
+  transform: none;
+  transition: opacity var(--dur-slow) ease, transform var(--dur-slow) var(--ease-out);
+  transition-delay: calc(80ms + var(--i) * 45ms);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  padding-inline: 1.75rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    background-color var(--dur-slow) ease,
+    border-color var(--dur-base) ease,
+    color var(--dur-slow) ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: scale(0.97); transition-duration: var(--dur-press); }
+.btn-sm { height: 44px; padding-inline: 1.25rem; font-size: 14px; }
+.btn-accent { background: var(--buoy); color: var(--night); }
+.btn-ghost { border: 1px solid var(--edge); color: var(--sail); }
+.btn-ghost:hover { border-color: var(--sail); }
+}
+
+.link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-block: 4px;
+  transition: background-size var(--dur-base) var(--ease-out), color var(--dur-fast) ease;
+}
+.link:hover { background-size: 100% 1px; color: var(--sail); }
+
+/* ---------- Wordmark (Instrument Serif, the logo face) ---------- */
+.wordmark {
+  font-family: var(--font-logo), Georgia, serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Glass surfaces ---------- */
+.glass {
+  background: rgb(255 255 255 / 0.07);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+
+.nav-pill {
+  align-items: center;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+}
+.nav-pill a {
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  color: rgb(241 235 221 / 0.78);
+  transition: background-color var(--dur-base) ease, color var(--dur-fast) ease;
+}
+.nav-pill a { position: relative; z-index: 1; }
+.nav-pill a:hover { color: var(--sail); }
+.nav-pill a[aria-current] { color: var(--night); }
+.nav-marker {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  width: var(--w);
+  border-radius: 999px;
+  background: var(--sail);
+  transform: translateX(var(--x));
+  transition: transform var(--dur-slow) var(--ease-out), width var(--dur-slow) var(--ease-out);
+}
+
+.btn-light { background: var(--sail); color: var(--night); }
+.btn-light:hover { background: #fff; }
+
+.btn-round {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  color: var(--sail);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-base) ease;
+}
+.btn-round svg { transition: transform var(--dur-base) var(--ease-out); }
+.btn-round:hover { background: rgb(255 255 255 / 0.14); }
+.btn-round:hover svg { transform: translate(2px, -2px); }
+.btn-round:active { transform: scale(0.94); transition-duration: var(--dur-press); }
+
+/* ---------- Hero: the label's moonlit coast, full bleed ---------- */
+
+.hero-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  inset: -24px;
+  /* Pre-blurred file: a live CSS blur would be redrawn on every scroll frame */
+  background: url(/zeil-scene-blur.jpg) 22% 100% / cover no-repeat;
+  will-change: transform;
+}
+/* Darkens the scene: top for the nav, right for the copy, bottom fades into the page */
+.hero-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(5 8 14 / 0.7) 0%, rgb(5 8 14 / 0) 20%),
+    linear-gradient(90deg, rgb(5 8 14 / 0.2) 0%, rgb(5 8 14 / 0.35) 42%, rgb(5 8 14 / 0.82) 100%),
+    linear-gradient(0deg, var(--night) 0%, rgb(5 8 14 / 0) 18%),
+    rgb(5 8 14 / 0.38);
+}
+@media (max-width: 767px) {
+  .hero-scene { background-position: 18% 100%; }
+  .hero-shade {
+    background:
+      linear-gradient(180deg, rgb(5 8 14 / 0.88) 0%, rgb(5 8 14 / 0.72) 55%, rgb(5 8 14 / 0.2) 80%),
+      linear-gradient(0deg, var(--night) 0%, rgb(5 8 14 / 0) 20%);
+  }
+}
+
+/* The can: tilted beside the copy on desktop, below it on phones */
+.hero-can {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 2svh 0 8svh;
+  z-index: 0;
+  will-change: transform;
+}
+@media (min-width: 768px) {
+  .hero-can {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    margin: 0;
+    padding: 10svh 0 0 max(56px, 9vw);
+    justify-content: flex-start;
+    pointer-events: none;
+  }
+  .hero-can .can-gl { pointer-events: auto; }
+}
+.hero-can-tilt { transform: rotate(-7deg); transform-origin: 50% 30%; }
+[data-hero-can], [data-hero-float] { will-change: transform; }
+.hero-fade {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  height: 18%;
+  background: linear-gradient(0deg, var(--night) 8%, rgb(5 8 14 / 0.85) 35%, rgb(5 8 14 / 0) 100%);
+  pointer-events: none;
+}
+.hero-can-glow {
+  position: absolute;
+  left: 8%;
+  top: 4%;
+  width: min(60vw, 720px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--sail) 14%, transparent) 0%, transparent 62%);
+  filter: blur(30px);
+  pointer-events: none;
+}
+
+/* Overlapping circles cropped from the label illustration */
+.detail-stack { display: flex; padding-left: 14px; }
+.detail-dot {
+  width: 48px;
+  height: 48px;
+  margin-left: -14px;
+  border-radius: 50%;
+  border: 3px solid var(--night);
+  background: url(/zeil-scene.jpg) no-repeat;
+  background-size: 520px auto;
+}
+
+/* ---------- The can section: one can, turned by scroll ---------- */
+.can-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 60svh;
+}
+.can-stage-glow {
+  position: absolute;
+  inset: 10% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in oklab, #3a5a8c 30%, transparent), transparent);
+  filter: blur(20px);
+  pointer-events: none;
+}
+
+/* Motion is driven by GSAP (src/app/motion.tsx). Until it runs, hide what it reveals on load. */
+.js [data-hide] { visibility: hidden; }
+.note-swap { animation: fade-up var(--dur-base) var(--ease-out) both; }
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* A line that slides up out of its own clipping box */
+.line-mask { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+
+/* ---------- Custom cursor (GSAP, src/app/cursor.tsx) ---------- */
+.has-cursor,
+.has-cursor * { cursor: none !important; }
+/* Text fields keep the normal text cursor */
+.has-cursor input:not([type="radio"]):not([type="checkbox"]),
+.has-cursor textarea { cursor: text !important; }
+.cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 200;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  visibility: hidden;
+  will-change: transform;
+}
+.cursor-dot {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--buoy);
+  border: 1.5px solid transparent;
+  transition: background-color 250ms ease, border-color 250ms ease;
+}
+.cursor-dot[data-mode="link"] {
+  background: color-mix(in oklab, var(--buoy) 22%, transparent);
+  border-color: var(--buoy);
+}
+.cursor-text {
+  position: relative;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--night);
+  visibility: hidden;
+}
+
+/* ---------- 3D can (WebGL, src/app/can.tsx) ---------- */
+.can-gl { position: relative; aspect-ratio: 0.5; user-select: none; -webkit-user-select: none; }
+.can-gl canvas { opacity: 0; transition: opacity 600ms ease; }
+.can-gl[data-ready] canvas { opacity: 1; }
+.can-gl[data-draggable] { cursor: grab; touch-action: pan-y; }
+.can-gl[data-dragging] { cursor: grabbing; }
+/* One size for both cans (hero and "Burken"), so they always match */
+.can-hero,
+.can-stage-can { height: var(--can-h); }
+.can-stage-can { position: relative; }
+.can-stage-floor {
+  position: absolute;
+  left: 50%;
+  bottom: calc(50% - var(--can-h) / 2 + 1%);
+  width: min(26svh, 230px);
+  height: 22px;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.75), transparent);
+  filter: blur(4px);
+}
+
+/* ---------- Nutrition label ---------- */
+.label tbody tr { border-top: 1px solid var(--rope); }
+.label thead tr { border-bottom: 2px solid var(--sail); }
+.label tbody tr:last-child { border-bottom: 2px solid var(--sail); }
+.label tbody tr[data-group] { border-top: 2px solid var(--sail); }
+
+/* ---------- Pack picker ---------- */
+.pack {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  min-height: 88px;
+  padding: 1.25rem 1rem 1.25rem 0.5rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--dur-base) ease;
+}
+.pack > * { transition: transform var(--dur-base) var(--ease-out); }
+.pack:hover > *, .pack[data-active] > * { transform: translateX(8px); }
+.pack[data-active] { background: color-mix(in oklab, var(--buoy) 6%, transparent); }
+.pack-mark {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.5px solid var(--edge);
+  transition: border-width var(--dur-base) var(--ease-spring), border-color var(--dur-fast) ease;
+}
+.pack[data-active] .pack-mark { border-width: 6px; border-color: var(--buoy); }
+
+/* ---------- Order form ---------- */
+.field { display: grid; gap: 6px; font-size: 14px; font-weight: 500; }
+.field input,
+.field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+  background: var(--night);
+  color: var(--sail);
+  font-size: 16px; /* 16px stops iOS zooming in on focus */
+  font-weight: 400;
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+.field textarea { resize: vertical; min-height: 88px; }
+.field input:hover,
+.field textarea:hover { border-color: var(--mist); }
+.field input:focus-visible,
+.field textarea:focus-visible {
+  outline: none;
+  border-color: var(--buoy);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--buoy) 30%, transparent);
+}
+.field input:user-invalid { border-color: #ff8a8a; }
+
+.qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+}
+.qty button {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  font-size: 20px;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out);
+}
+.qty button:hover:not(:disabled) { background: rgb(255 255 255 / 0.08); }
+.qty button:active:not(:disabled) { transform: scale(0.92); }
+.qty button:disabled { opacity: 0.35; cursor: default; }
+.qty output { min-width: 2.5ch; text-align: center; font-size: 18px; font-weight: 600; }
+
+.btn:disabled { opacity: 0.6; cursor: progress; transform: none; }
+
+.price-swap { animation: fade-up var(--dur-slow) var(--ease-out) both; }
+.label-swap { display: inline-block; animation: fade-up var(--dur-base) var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  html { scroll-behavior: auto; }
 }
