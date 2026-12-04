@@ -235,37 +235,53 @@ export default function Home() {
           </section>
 
           {/* About */}
-        <section id="about" className="flex min-h-svh items-center py-28">
-          <div className="wrap grid items-center gap-14 md:grid-cols-[1fr_1.15fr] md:gap-20">
-            <div>
-              <h2 data-split className="text-[clamp(2.5rem,5vw,4.25rem)] leading-[1.02] font-light tracking-[-0.04em]">
-                Om oss
-              </h2>
-              <p data-fade className="mt-8 max-w-[34ch] text-[clamp(1.25rem,2vw,1.6rem)] leading-snug font-light">
-                Vi är Zeil Energy Drink UF. Vi brinner för att ge konsumenter energi av hög kvalitet – oavsett
-                tid på dygnet.
-              </p>
-              <p data-fade className="mt-6 max-w-[42ch] text-lg leading-relaxed text-mist">
-                Med smaker inspirerade av Värmdös skärgård har vi skapat Zeil Energy Drink.
-              </p>
-            </div>
+          <section id="about" className="flex min-h-svh items-center py-28">
+            <div className="wrap grid items-center gap-14 md:grid-cols-[1fr_1.15fr] md:gap-20">
+              <div>
+                <h2
+                  data-split
+                  className="text-[clamp(2.5rem,5vw,4.25rem)] leading-[1.02] font-light tracking-[-0.04em]"
+                >
+                  Om oss
+                </h2>
+                <p
+                  data-fade
+                  className="mt-8 max-w-[34ch] text-[clamp(1.25rem,2vw,1.6rem)] leading-snug font-light"
+                >
+                  Vi är Zeil Energy Drink UF. Vi brinner för att ge konsumenter
+                  energi av hög kvalitet – oavsett tid på dygnet.
+                </p>
+                <p
+                  data-fade
+                  className="mt-6 max-w-[42ch] text-lg leading-relaxed text-mist"
+                >
+                  Med smaker inspirerade av Värmdös skärgård har vi skapat Zeil
+                  Energy Drink.
+                </p>
+              </div>
 
-            {/* The archipelago from the can label: revealed on enter, drifts slightly with scroll */}
-            <div data-clip className="relative aspect-[3/2] overflow-hidden rounded-[28px] bg-hull">
-              <div data-parallax className="absolute inset-x-0 -top-[8%] h-[116%]">
-                <Image
-                  src="/zeil-scene.jpg"
-                  alt="Värmdös skärgård i månsken: ett apelsinträd på klipporna och en segelbåt på havet"
-                  fill
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                  className="object-cover object-[30%_60%]"
-                />
+              {/* The archipelago from the can label: revealed on enter, drifts slightly with scroll */}
+              <div
+                data-clip
+                className="relative aspect-[3/2] overflow-hidden rounded-[28px] bg-hull"
+              >
+                <div
+                  data-parallax
+                  className="absolute inset-x-0 -top-[8%] h-[116%]"
+                >
+                  <Image
+                    src="/zeil-scene.jpg"
+                    alt="Värmdös skärgård i månsken: ett apelsinträd på klipporna och en segelbåt på havet"
+                    fill
+                    sizes="(min-width: 768px) 50vw, 100vw"
+                    className="object-cover object-[30%_60%]"
+                  />
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {/* Order */}
+          {/* Order */}
           <section
             id="order"
             className="flex min-h-svh flex-col justify-center py-28"
@@ -297,8 +313,8 @@ export default function Home() {
               Hög koffeinhalt. Rekommenderas ej för barn och gravida eller
               ammande kvinnor.
             </p>
-            <a href="mailto:hej@zeil.example" className="link">
-              hej@zeil.example
+            <a href="mailto:eltonback@icloud.com" className="link">
+              eltonback@icloud.com
             </a>
           </div>
         </footer>
